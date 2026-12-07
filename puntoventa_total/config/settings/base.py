@@ -31,6 +31,8 @@ INSTALLED_APPS = [
     "src.modules.promotions",
     "src.modules.reporting",
     "src.modules.auditing",
+    "src.modules.surveys",
+    "src.modules.assistant",
 ]
 
 MIDDLEWARE = [
@@ -57,6 +59,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.csrf",
             ],
         },
     },
@@ -128,6 +131,12 @@ CACHES = {
         "LOCATION": REDIS_URL,
     }
 }
+
+# Asistente IA: la clave solo se configura en el entorno del servidor.
+OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
+OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-5.4-mini")
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
 
 # Celery
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/1")

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Gestión de encuestas | PuntoVenta Total{% endblock %}
+{% block content %}
+<section aria-labelledby="titulo-gestion-encuestas">
+  <h1 id="titulo-gestion-encuestas">Gestión de encuestas</h1>
+  <p>Crea encuestas, prepara sus preguntas y publícalas para recibir respuestas.</p>
+
+  <section class="card mb-4" aria-labelledby="titulo-nueva-encuesta">
+    <div class="card-body">
+      <h2 class="h4" id="titulo-nueva-encuesta">Crear encuesta</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Crear borrador</button>
+      </form>
+    </div>
+  </section>
+
+  <h2 class="h4">Encuestas existentes</h2>
+  {% if encuestas %}
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th scope="col">Encuesta</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>
+          {% for encuesta in encuestas %}
+            <tr>
+              <td>{{ encuesta.titulo }}</td>
+              <td>{{ encuesta.estado.value|title }}</td>
+              <td><a class="btn btn-sm btn-outline-primary" href="{% url 'surveys:detalle' encuesta.id %}">Administrar</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Aún no hay encuestas.</p>
+  {% endif %}
+</section>
+{% endblock %}

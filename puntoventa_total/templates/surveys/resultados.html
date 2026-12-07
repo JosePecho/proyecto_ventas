@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Resultados: {{ encuesta.titulo }} | Encuestas{% endblock %}
+{% block content %}
+<section aria-labelledby="titulo-resultados">
+  <h1 id="titulo-resultados">Resultados: {{ encuesta.titulo }}</h1>
+  <p>Total de participantes: <strong>{{ resultados.total_respuestas }}</strong></p>
+  {% for pregunta in resultados.preguntas %}
+    <section class="card mb-3" aria-labelledby="pregunta-{{ forloop.counter }}">
+      <div class="card-body">
+        <h2 class="h5" id="pregunta-{{ forloop.counter }}">{{ pregunta.pregunta }}</h2>
+        <p class="text-muted">{{ pregunta.total_respuestas }} respuesta(s)</p>
+        {% if pregunta.opciones %}
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th scope="col">Opción</th><th scope="col">Respuestas</th><th scope="col">Porcentaje</th></tr></thead>
+              <tbody>
+                {% for opcion in pregunta.opciones %}
+                  <tr><td>{{ opcion.texto }}</td><td>{{ opcion.cantidad }}</td><td>{{ opcion.porcentaje }}%</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+        {% if pregunta.respuestas_texto %}
+          <h3 class="h6">Respuestas de texto</h3>
+          <ul>{% for respuesta in pregunta.respuestas_texto %}<li>{{ respuesta }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </section>
+  {% empty %}
+    <p>Esta encuesta todavía no tiene preguntas.</p>
+  {% endfor %}
+</section>
+{% endblock %}

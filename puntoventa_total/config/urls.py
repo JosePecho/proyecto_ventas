@@ -28,6 +28,8 @@ urlpatterns = [
     path("pedidos/", include("src.modules.orders.presentation.urls")),
     path("clientes/", include("src.modules.customers.presentation.urls")),
     path("promociones/", include("src.modules.promotions.presentation.urls")),
+    path("encuestas/", include("src.modules.surveys.presentation.urls")),
+    path("asistente/", include("src.modules.assistant.presentation.urls")),
     path("reportes/", include("src.modules.reporting.presentation.urls")),
     path("auditoria/", include("src.modules.auditing.presentation.urls")),
 ]

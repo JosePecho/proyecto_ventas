@@ -1,7 +1,28 @@
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *  # noqa: F401,F403
 from .base import env
 
+SECRET_KEY = env("DJANGO_SECRET_KEY", default="").strip()
+if (
+    not SECRET_KEY
+    or SECRET_KEY == "clave-insegura-solo-desarrollo"
+    or SECRET_KEY.startswith("django-insecure-")
+):
+    raise ImproperlyConfigured("Producción requiere una DJANGO_SECRET_KEY segura.")
+
 DEBUG = False
+
+ALLOWED_HOSTS = [host.strip() for host in env.list("DJANGO_ALLOWED_HOSTS", default=[]) if host.strip()]
+hosts_locales = {"localhost", "127.0.0.1", "[::1]"}
+if (
+    not ALLOWED_HOSTS
+    or any("*" in host for host in ALLOWED_HOSTS)
+    or all(host.lower().rstrip(".") in hosts_locales for host in ALLOWED_HOSTS)
+):
+    raise ImproperlyConfigured(
+        "Producción requiere DJANGO_ALLOWED_HOSTS con hosts válidos y sin comodines."
+    )
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
@@ -30,7 +51,7 @@ try:
         dsn=env("SENTRY_DSN", default=""),
         integrations=[DjangoIntegration()],
         traces_sample_rate=0.1,
-        send_default_pii=True,
+        send_default_pii=False,
     )
 except ImportError:  # pragma: no cover - sentry opcional
     pass

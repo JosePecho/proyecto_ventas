@@ -13,6 +13,9 @@ license = { text = "MIT" }
 [tool.setuptools]
 packages = { find = { include = ["config*", "src*"] } }
 
+[tool.vercel]
+entrypoint = "vercel_asgi:application"
+
 [tool.ruff]
 line-length = 110
 target-version = "py311"

@@ -3,6 +3,29 @@
 from django.db import migrations, models
 
 
+def _componentes_field(model):
+    field = models.JSONField(blank=True, default=list)
+    field.set_attributes_from_name('componentes')
+    field.model = model
+    return field
+
+
+def _add_componentes(apps, schema_editor):
+    model = apps.get_model('promotions', 'PromocionModel')
+    if schema_editor.connection.settings_dict['ENGINE'] == 'mysql.connector.django':
+        schema_editor.execute(
+            'ALTER TABLE `promotions_promocion` '
+            'ADD COLUMN `componentes` JSON NOT NULL DEFAULT (JSON_ARRAY())'
+        )
+    else:
+        schema_editor.add_field(model, _componentes_field(model))
+
+
+def _remove_componentes(apps, schema_editor):
+    model = apps.get_model('promotions', 'PromocionModel')
+    schema_editor.remove_field(model, _componentes_field(model))
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -10,9 +33,16 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='promocionmodel',
-            name='componentes',
-            field=models.JSONField(blank=True, default=list),
+        migrations.SeparateDatabaseAndState(
+            database_operations=[
+                migrations.RunPython(_add_componentes, _remove_componentes),
+            ],
+            state_operations=[
+                migrations.AddField(
+                    model_name='promocionmodel',
+                    name='componentes',
+                    field=models.JSONField(blank=True, default=list),
+                ),
+            ],
         ),
     ]
