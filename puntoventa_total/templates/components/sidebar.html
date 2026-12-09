@@ -21,12 +21,15 @@
     <li><a class="nav-link" href="{% url 'inventory:alertas' %}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Alertas</a></li>
     {% endif %}
     <li><a class="nav-link" href="{% url 'orders:mis_pedidos' %}">Mis pedidos</a></li>
+    <li><a class="nav-link" href="{% url 'surveys:disponibles' %}">Encuestas</a></li>
+    <li><button class="nav-link text-start w-100" type="button" data-assistant-open><i class="bi bi-chat-dots me-1" aria-hidden="true"></i> Asistente IA</button></li>
     {% if request.session.cliente_id %}
     <li><a class="nav-link" href="{% url 'customers:perfil' request.session.cliente_id %}">Mi perfil</a></li>
     <li><a class="nav-link" href="{% url 'customers:historial' request.session.cliente_id %}">Mi historial de compras</a></li>
     {% endif %}
     <li><a class="nav-link" href="{% url 'promotions:activas' %}"><i class="bi bi-tags" aria-hidden="true"></i> Promociones</a></li>
     {% if request.session.rol == 'ADMINISTRADOR' or request.session.rol == 'GERENTE' %}
+    <li><a class="nav-link" href="{% url 'surveys:gestion' %}">Gestionar encuestas</a></li>
     <li><a class="nav-link" href="{% url 'catalog:categorias' %}">Categorias</a></li>
     <li><a class="nav-link" href="{% url 'promotions:promociones' %}">Gestionar promociones</a></li>
     <li><a class="nav-link" href="{% url 'reporting:dashboard' %}"><i class="bi bi-graph-up" aria-hidden="true"></i> Reportes</a></li>

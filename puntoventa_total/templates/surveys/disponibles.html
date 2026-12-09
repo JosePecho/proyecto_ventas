@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Encuestas disponibles | PuntoVenta Total{% endblock %}
+{% block content %}
+<section aria-labelledby="titulo-encuestas-disponibles">
+  <h1 id="titulo-encuestas-disponibles">Encuestas disponibles</h1>
+  <p>Comparte tu opinión respondiendo las encuestas activas.</p>
+  {% if encuestas %}
+    <div class="row g-3">
+      {% for item in encuestas %}
+        <article class="col-12 col-md-6 col-xl-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h2 class="h5 card-title">{{ item.encuesta.titulo }}</h2>
+              <p class="card-text">{{ item.encuesta.descripcion|default:"" }}</p>
+              {% if item.respondida %}
+                <span class="badge text-bg-success">Respondida</span>
+              {% else %}
+                <a class="btn btn-primary" href="{% url 'surveys:responder' item.encuesta.id %}">Responder</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>En este momento no hay encuestas activas disponibles.</p>
+  {% endif %}
+</section>
+{% endblock %}

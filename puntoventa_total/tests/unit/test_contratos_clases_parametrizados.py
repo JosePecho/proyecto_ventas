@@ -9,6 +9,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from src.shared.domain.events.domain_event import DomainEvent
+from src.modules.surveys.domain.enums.tipo_pregunta import TipoPregunta
+from src.modules.surveys.presentation.forms.encuesta_form import RespuestaEncuestaForm
 
 RAIZ = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.unit
@@ -44,18 +46,35 @@ def opciones_catalogo(monkeypatch):
     monkeypatch.setattr(ProductoModel.objects, "filter", lambda **kwargs: ProductoModel.objects.none())
 
 
+def crear_formulario(clase):
+    if clase is RespuestaEncuestaForm:
+        pregunta = type(
+            "PreguntaEjemplo",
+            (),
+            {
+                "id": "pregunta-1",
+                "tipo": TipoPregunta.TEXTO,
+                "obligatoria": False,
+                "opciones": (),
+                "texto": "Pregunta de prueba",
+            },
+        )()
+        return clase(preguntas=[pregunta])
+    return clase()
+
+
 @pytest.mark.parametrize("clase,nombre", TEXTOS)
 @pytest.mark.parametrize("valor", ["texto\x00invalido", "texto\x01invalido", "texto\x7finvalido"])
 def test_formularios_rechazan_controles(clase, nombre, valor):
     # field.clean ejercita validadores reales sin consultar ORM en clean_email/clean_dni.
-    campo = clase().fields[nombre]
+    campo = crear_formulario(clase).fields[nombre]
     with pytest.raises(ValidationError):
         campo.clean(valor)
 
 
 @pytest.mark.parametrize("clase", FORMULARIOS, ids=lambda c: c.__name__)
 def test_formularios_no_comparten_campos_entre_instancias(clase):
-    primero, segundo = clase(), clase()
+    primero, segundo = crear_formulario(clase), crear_formulario(clase)
     assert primero.fields, f"{clase.__name__} no declara campos"
     nombre = next(iter(primero.fields))
     primero.fields[nombre].widget.attrs["data-test"] = "solo-primero"

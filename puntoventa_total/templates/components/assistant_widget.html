@@ -1,0 +1,34 @@
+<div class="assistant-widget" id="assistant-widget" data-endpoint="{% url 'assistant:answer' %}">
+  <section class="assistant-panel" data-assistant-panel aria-labelledby="assistant-title" hidden>
+    <header class="assistant-header">
+      <div>
+        <h2 id="assistant-title">Asistente IA</h2>
+        <p>Ayuda sobre los módulos disponibles para tu rol</p>
+      </div>
+      <button class="assistant-close" type="button" aria-label="Cerrar asistente" data-assistant-close>
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+    <p class="assistant-notice">
+      Las consultas se procesan con Google Gemini. En el nivel gratuito, Google puede usar y revisar
+      su contenido para mejorar productos; no incluyas datos personales, sensibles, confidenciales ni de ventas.
+    </p>
+    <div class="assistant-messages" data-assistant-messages role="log" aria-live="polite"></div>
+    <p class="assistant-status" data-assistant-status aria-live="polite"></p>
+    <form class="assistant-form" data-assistant-form>
+      {% csrf_token %}
+      <label class="visually-hidden" for="assistant-question">Escribe tu pregunta</label>
+      <textarea id="assistant-question" name="question" rows="2" maxlength="1200"
+        placeholder="¿Cómo puedo ayudarte?" required></textarea>
+      <button class="btn btn-primary" type="submit" data-assistant-submit>
+        <i class="bi bi-send" aria-hidden="true"></i>
+        <span>Enviar</span>
+      </button>
+    </form>
+  </section>
+  <button class="assistant-launcher" type="button" aria-label="Abrir asistente IA" aria-expanded="false"
+    data-assistant-open>
+    <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+    <span>Asistente IA</span>
+  </button>
+</div>

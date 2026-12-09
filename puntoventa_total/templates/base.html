@@ -10,6 +10,9 @@
   <link href="{% static 'css/bootstrap-icons.css' %}" rel="stylesheet">
   <link href="{% static 'css/base.css' %}?v=20261030-phone-warning" rel="stylesheet">
   <link href="{% static 'css/responsive.css' %}?v=20261023-design" rel="stylesheet">
+  {% if user.is_authenticated %}
+    <link href="{% static 'css/assistant.css' %}" rel="stylesheet">
+  {% endif %}
   {% block extra_css %}{% endblock %}
   <link href="{% static 'css/inventory-theme.css' %}?v=20261023-detail-quantity" rel="stylesheet">
   <link rel="manifest" href="{% static 'manifest.json' %}">
@@ -29,9 +32,15 @@
   </div>
   {% include 'components/footer.html' %}
   {% include 'components/phone_warning.html' %}
+  {% if user.is_authenticated %}
+    {% include 'components/assistant_widget.html' %}
+  {% endif %}
   <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'js/main.js' %}?v=20261023-design"></script>
   <script src="{% static 'js/phone_validation.js' %}?v=20261030-phone-warning"></script>
+  {% if user.is_authenticated %}
+    <script src="{% static 'js/assistant.js' %}" defer></script>
+  {% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Responder {{ encuesta.titulo }} | Encuestas{% endblock %}
+{% block content %}
+<section aria-labelledby="titulo-responder-encuesta">
+  <h1 id="titulo-responder-encuesta">{{ encuesta.titulo }}</h1>
+  {% if encuesta.descripcion %}<p>{{ encuesta.descripcion }}</p>{% endif %}
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <fieldset class="mb-4">
+        <legend class="h6">{{ field.label }}{% if field.field.required %} <span aria-label="obligatoria">*</span>{% endif %}</legend>
+        {% if field.help_text %}<p class="form-text">{{ field.help_text }}</p>{% endif %}
+        {{ field }}
+        {{ field.errors }}
+      </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Enviar respuesta</button>
+  </form>
+</section>
+{% endblock %}

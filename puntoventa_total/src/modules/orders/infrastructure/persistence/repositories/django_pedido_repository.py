@@ -19,6 +19,10 @@ class DjangoPedidoRepository(PedidoRepository):
         m = PedidoModel.objects.filter(numero=numero).prefetch_related("detalles").first()
         return PedidoMapper.agregado_a_dominio(m) if m else None
 
+    def desde_modelo(self, modelo: PedidoModel) -> PedidoAggregate:
+        """Mapea a agregado el pedido recibido, que debe traer sus detalles prefetcheados."""
+        return PedidoMapper.agregado_a_dominio(modelo)
+
     def guardar(self, agregado: PedidoAggregate) -> PedidoAggregate:
         PedidoMapper.guardar_agregado(agregado)
         return agregado

@@ -48,7 +48,23 @@ class DjangoReporteRepository(ReporteRepository):
             DetalleVentaModel,
         )
         inicio, fin = self._rango(desde, hasta)
-        qs = DetalleVentaModel.objects.filter(venta__estado="PAGADA", venta__fecha_creacion__range=(inicio, fin)).select_related("venta").order_by("venta_id", "id")
+        qs = (
+            DetalleVentaModel.objects.filter(
+                venta__estado="PAGADA",
+                venta__fecha_creacion__range=(inicio, fin),
+            )
+            .select_related("venta")
+            .only(
+                "venta_id",
+                "producto_id",
+                "producto_nombre",
+                "cantidad",
+                "total",
+                "costo_unitario",
+                "venta__total",
+            )
+            .order_by("venta_id", "id")
+        )
         return agrupar_utilidad([{"venta_id": str(elemento.venta_id), "producto_id": str(elemento.producto_id),
             "producto_nombre": elemento.producto_nombre, "cantidad": elemento.cantidad, "importe": elemento.total,
             "total_venta": elemento.venta.total, "costo_unitario": elemento.costo_unitario} for elemento in qs])
