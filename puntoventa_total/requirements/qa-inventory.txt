@@ -11,6 +11,8 @@ Pillow==13.0.0
 python-dateutil==2.9.0.post0
 reportlab==5.0.1
 cryptography==50.0.2
+openai==2.54.0
+google-genai==1.75.0
 pytest==9.1.1
 pytest-django==4.14.0
 pytest-cov==7.1.0
