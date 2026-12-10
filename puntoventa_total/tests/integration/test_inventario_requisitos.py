@@ -384,7 +384,7 @@ def test_rf022_historial_paginado_completo_y_filtros(almacen):
     assert pagina.total == 52 and len(pagina.items) == 50 and pagina.tiene_siguiente
     assert len(consulta.ejecutar(str(p.id), pagina=2).items) == 2
     respuesta = almacen.get("/inventario/kardex/", {"producto_id": str(p.id), "pagina": 2,
-                                                  "desde": date.today().isoformat()})
+                                                  "desde": timezone.localdate().isoformat()})
     assert respuesta.status_code == 200
     assert respuesta.context["pagina_dto"].total == 52
     assert str(p.id).encode() in respuesta.content

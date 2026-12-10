@@ -32,6 +32,13 @@ deployment/tls/
 htmlcov/
 .pytest_cache/
 reports/
+!reports/
+reports/*
+!reports/estadisticas_criterio4/
+reports/estadisticas_criterio4/*
+!reports/estadisticas_criterio4/ejecuciones.csv
+!reports/estadisticas_criterio4/cobertura.csv
+!reports/estadisticas_criterio4/pass_fail_site-audit-qa.svg
 test-results/
 .hypothesis/
 

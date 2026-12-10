@@ -52,15 +52,23 @@ def test_gemini_endpoint_returns_provider_answer_without_database(monkeypatch):
     assert json.loads(response.content) == {"answer": "Consulta el catálogo en /catalogo/."}
 
 
-def test_gemini_endpoint_maps_provider_failure_to_generic_service_error(monkeypatch):
+def test_gemini_endpoint_logs_provider_cause_without_credentials(monkeypatch, caplog):
     cache.clear()
+    provider_error = AssistantProviderError()
+    cause = ValueError("API key not valid: secret-test-key")
+    cause.code = 401
+    cause.status = "UNAUTHENTICATED"
+    provider_error.__cause__ = cause
     monkeypatch.setattr(
         "src.modules.assistant.presentation.views.build_answer_question",
-        lambda: AnswerQuestionFake(error=AssistantProviderError),
+        lambda: AnswerQuestionFake(error=provider_error),
     )
 
-    with override_settings(GEMINI_API_KEY="test-key"):
+    with override_settings(GEMINI_API_KEY="secret-test-key"):
         response = answer_question(build_request())
 
     assert response.status_code == 503
     assert b"El asistente no est" in response.content
+    assert "tipo=ValueError codigo=401 estado=UNAUTHENTICATED" in caplog.text
+    assert "API key not valid: [REDACTED]" in caplog.text
+    assert "secret-test-key" not in caplog.text

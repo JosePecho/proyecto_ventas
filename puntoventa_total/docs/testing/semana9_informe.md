@@ -2,7 +2,7 @@
 
 ## 1.1 Lenguaje, Framework (Frontend/Backend) y Motor de Pruebas asignado
 
-PuntoVenta Total es un monolito modular Python con Django, Django REST Framework y arquitectura por dominio, aplicación e infraestructura. Tiene módulos de ventas, catálogo, inventario, caja, pedidos, identidad, clientes, promociones, reportes y auditoría. La interfaz usa plantillas Django y recursos estáticos; no se detectó un proyecto React/Angular para este laboratorio. El motor asignado es Pytest con pytest-django. Las unitarias ejercitan objetos Python reales; la integración seleccionada usa una base SQLite temporal creada por pytest-django.
+PuntoVenta Total es un monolito modular Python con Django, Django REST Framework y arquitectura por dominio, aplicación e infraestructura. Tiene módulos de ventas, catálogo, inventario, caja, pedidos, identidad, clientes, promociones, reportes y auditoría. La interfaz usa plantillas Django y recursos estáticos; no se detectó un proyecto React/Angular para este laboratorio. El motor asignado es Pytest con pytest-django. La explicacion de FIRST y la matriz de trazabilidad estan en docs/testing/plan_unitarias_first_trazabilidad.md. Pytest es el runner configurado; queda pendiente aclarar con la docente el significado de xUnit. Las unitarias ejercitan objetos Python reales; la integración seleccionada usa una base SQLite temporal creada por pytest-django.
 
 Este laboratorio analiza exhaustivamente **los archivos enumerados abajo**, no certifica todos los módulos del repositorio. Todas las rutas siguientes son relativas a `puntoventa_total/`, salvo las que comienzan por `.github/`.
 
@@ -645,7 +645,7 @@ El perfil `qa-tools.txt` incorpora el perfil QA/MySQL existente y las herramient
 .\.venv\Scripts\python.exe scripts/qa_semana9_informe.py
 ```
 
-También puedes comprobar la equivalencia con xUnit directamente:
+Para comprobar la selección y los marcadores del runner configurado, ejecuta pytest:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/unit/domain/test_calculadora_venta.py -m 'core and fast and not slow' -v --durations=0 -o cache_dir=reports/semana9/.pytest_cache
@@ -815,7 +815,7 @@ Comprobaciones adicionales: sintaxis de los tres scripts y consistencia de espac
 
 ## 8.2 Reflexión A.I.R.E. personalizada al proyecto
 
-**A (Aprendizaje):** «Aprendí a traducir las suites y tags de xUnit a Pytest utilizando marcadores registrados, rutas de archivos y expresiones `-m`. Separé reglas monetarias y de stock de las pruebas que necesitan persistencia sin duplicar los casos.»
+**A (Aprendizaje):** «Aprendí a organizar y filtrar suites de pytest utilizando marcadores registrados, rutas de archivos y expresiones `-m`. Separé reglas monetarias y de stock de las pruebas que necesitan persistencia sin duplicar los casos.»
 
 **I (Interacción):** «Audité una sugerencia de Self-Healing que aceptaría pago insuficiente a cambio de obtener un test verde. Contrasté el resultado con RN-08 y mantuve el oráculo de excepción y faltante. La mutación reproducible muestra por qué la sugerencia debe rechazarse; revisaré y ratificaré manualmente esa regla antes de entregar.»
 

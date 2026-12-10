@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="498" viewBox="0 0 1040 498">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#17212b}.title{font-size:21px;font-weight:700}.meta{font-size:12px;fill:#485563}.suite{font-size:14px}.count{font-size:12px;fill:#fff;font-weight:600}.total{font-size:12px;fill:#25313b}</style>
+<text x="24" y="34" class="title">Pass/Fail por suite: site-audit-qa</text>
+<text x="24" y="58" class="meta">Perfil QA · fecha del XML: 2026-10-17 10:51:23.610570-05:00 · alcance: suites presentes en el XML · historico</text>
+<text x="150" y="91" class="meta">Casos por resultado (barra apilada)</text>
+<text x="24" y="138" class="suite">e2e</text>
+<rect x="150.00" y="120" width="8.17" height="25" fill="#26834a" rx="2"/>
+<text x="852" y="137" class="total">n=4</text>
+<text x="24" y="180" class="suite">functional</text>
+<rect x="150.00" y="162" width="16.33" height="25" fill="#26834a" rx="2"/>
+<text x="852" y="179" class="total">n=8</text>
+<text x="24" y="222" class="suite">integration</text>
+<rect x="150.00" y="204" width="463.40" height="25" fill="#26834a" rx="2"/>
+<text x="381.70" y="221" text-anchor="middle" class="count">227</text>
+<text x="852" y="221" class="total">n=227</text>
+<text x="24" y="264" class="suite">performance</text>
+<rect x="150.00" y="246" width="6.12" height="25" fill="#26834a" rx="2"/>
+<text x="852" y="263" class="total">n=3</text>
+<text x="24" y="306" class="suite">system</text>
+<rect x="150.00" y="288" width="51.04" height="25" fill="#26834a" rx="2"/>
+<text x="175.52" y="305" text-anchor="middle" class="count">25</text>
+<rect x="201.04" y="288" width="4.08" height="25" fill="#c43c39" rx="2"/>
+<text x="852" y="305" class="total">n=27</text>
+<text x="24" y="348" class="suite">uat</text>
+<rect x="150.00" y="330" width="69.41" height="25" fill="#26834a" rx="2"/>
+<text x="184.70" y="347" text-anchor="middle" class="count">34</text>
+<text x="852" y="347" class="total">n=34</text>
+<text x="24" y="390" class="suite">unit</text>
+<rect x="150.00" y="372" width="690.00" height="25" fill="#26834a" rx="2"/>
+<text x="495.00" y="389" text-anchor="middle" class="count">338</text>
+<text x="852" y="389" class="total">n=338</text>
+<rect x="24" y="424" width="13" height="13" fill="#26834a"/>
+<text x="43" y="436" class="meta">Aprobadas</text>
+<rect x="174" y="424" width="13" height="13" fill="#c43c39"/>
+<text x="193" y="436" class="meta">Fallidas</text>
+<rect x="324" y="424" width="13" height="13" fill="#7a3db8"/>
+<text x="343" y="436" class="meta">Errores</text>
+<rect x="474" y="424" width="13" height="13" fill="#d58c18"/>
+<text x="493" y="436" class="meta">Omitidas</text>
+<text x="24" y="480" class="meta">Total del XML: 641 casos; 639 aprobadas, 2 fallidas, 0 errores, 0 omitidas. Historico; no representa la ejecucion actual.</text>
+</svg>

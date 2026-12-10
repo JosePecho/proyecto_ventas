@@ -111,9 +111,11 @@ Valores comunes: venta `venta-11`, total 10 PEN, método EFECTIVO, monto 10, sin
 
 **Límite de factibilidad:** B06/B10 aíslan el bucle vacío, aunque el agregado real rechaza cobrar sin productos. B09 modifica un DetalleVenta construido correctamente para ejercitar una guarda defensiva: su constructor no admite cantidad cero. Son caminos del método aislado, no ventas válidas de extremo a extremo. No se afirma que los diez caminos sean factibles bajo todas las invariantes del agregado real.
 
+**Trazabilidad de identificadores:** B01 está reflejado en `tests/unit/application/test_semana11_procesar_pago.py::test_b01_venta_inexistente`; no es un ID de parametrización. B02–B05 son los IDs explícitos del parámetro `ids` de `tests/unit/application/test_semana11_procesar_pago.py::test_pago_parcial`. B06–B10 y R01 son los IDs explícitos del parámetro `ids` de `tests/unit/application/test_semana11_procesar_pago.py::test_pago_completo`. Las etiquetas documentales R02–R04 corresponden, en el mismo orden de sus tres tuplas, a los valores de `tests/unit/application/test_semana11_procesar_pago.py::test_regresion_redondeo_vuelto`; esa parametrización no declara `ids`, así que pytest no recibe los nombres R02, R03 ni R04. En todos los casos B y R son identificadores de trazabilidad del informe, no requisitos funcionales.
+
 Los recorridos completos de B01–B10 están en `reports/semana11-estructura.json`, clave `paths`; las aristas, en `edges_list`.
 
-# 4. CÓDIGO COMPLETO DE LAS PRUEBAS EN EL FRAMEWORK xUnit
+# 4. CÓDIGO COMPLETO DE LAS PRUEBAS CON PYTEST Y PYTEST-DJANGO
 
 Archivos: `tests/unit/application/test_semana11_procesar_pago.py`, `tests/unit/application/test_semana11_fallos_cobro.py` y `tests/integration/test_semana11_rollback_cobro.py`. Desde `puntoventa_total`, en PowerShell:
 
@@ -655,7 +657,7 @@ La referencia «Beck, 2022» del enunciado no incluye título ni edición. No se
 |---|---|---|
 | McCabe y base independiente | `scripts/qa_semana11_caja_blanca.py`, `reports/semana11-estructura.json` | V=10; rango=10; SHA256 del archivo fuente |
 | Matriz de caja blanca | Sección 3 de este informe | B01–B10, regresiones y contraejemplos |
-| Código xUnit | Los tres archivos de pruebas de la sección 4 | 38 casos aprobados |
+| Código de pruebas con pytest | Los tres archivos de pruebas de la sección 4 | 38 casos aprobados en el reporte histórico citado |
 | Cobertura | `reports/semana11-cobertura.json`, `reports/semana11-html/index.html` | 40/40 sentencias, 10/10 ramas del archivo |
 | Resultados ejecutables | `reports/semana11-pruebas.xml` | Sin fallos |
 | Rollback MySQL/InnoDB | `reports/semana11-rollback-mysql.xml` y `.json` | 9/9 aprobados; fallos después de escritura, rollback y reintentos |

@@ -19,6 +19,8 @@ Un porcentaje de 100% solo describe el alcance seleccionado, los archivos inclui
 
 Antes de mirar la implementación, derive escenarios de los requisitos con particiones de equivalencia y valores límite. Incluya entradas válidas, inválidas, fronteras, ausentes y tipos inesperados cuando el contrato lo permita. Registre entrada, resultado esperado y requisito asociado; después contraste con las ramas del código.
 
+La matriz basada en reglas y pruebas reales del proyecto está en [criterio2_matriz_caja_negra.md](criterio2_matriz_caja_negra.md). Sus relaciones con IDs de requisitos quedan pendientes cuando no se pudieron confirmar en la especificación. La función `calcular_precio_final` del ejemplo siguiente es didáctica: no se encontró en `src/` ni en `tests/` y no constituye evidencia de una prueba del sistema.
+
 ### Ejemplo Python
 
 ```python
