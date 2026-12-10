@@ -153,7 +153,8 @@ publica una tarea de pedido Listo en un worker real y verifica persistencia y me
 Chromium recorre registro público, login por email, catálogo, carrito, selección de hora, confirmación y cancelación.
 Se verifica persistencia y stock, no solo texto visible. k6 usa dos sesiones independientes: cada cliente consulta su pedido
 y obtiene 404 al consultar el ajeno. Son 10 iteraciones/20 peticiones; es un smoke de concurrencia, no una certificación de
-capacidad máxima. Presupuesto p95 <500 ms, checks=100% y fallos HTTP inesperados=0.
+capacidad máxima. El script registra por separado `pedido_propio_duration` y `pedido_ajeno_duration`, además de la métrica
+HTTP agregada. Presupuesto p95 <500 ms, checks=100% y fallos HTTP inesperados=0.
 
 ## 6.2 Aplicativos y Librerías a usar
 
@@ -311,7 +312,7 @@ Development usa consola de correo; testing usa locmem salvo prueba SMTP explíci
 El canal implementado para RF-037 es **email**. SMS sigue sin proveedor real; no se registra un SMS simulado como entrega.
 Los tests se ejecutan contra infra efímera; no aplican migraciones ni envían mensajes a la base/cuentas reales del negocio.
 
-## Evidencias de esta ejecución
+## Evidencias de ejecuciones
 
 Validación del 16 de octubre de 2026 (America/Lima), con infraestructura efímera nativa:
 
@@ -330,3 +331,29 @@ Resultados finales y porcentajes en `reports/pedidos-production.xml`, `reports/p
 `reports/pedidos-final-evidence.json` resume ambos perfiles y valida conteos/umbrales.
 Los cambios están en la copia local, sin nuevo despliegue ni ejecución remota de CI de esta ampliación.
 No se afirma 100% de cobertura de código.
+
+### Smoke de rendimiento QA del 10 de diciembre de 2026
+
+Se ejecutó únicamente `tests/system/test_pedidos_online_k6.py` mediante `scripts/qa_inventory_mysql_native.py`, con
+MySQL 8.4.13/InnoDB nativo temporal y aislado. No se usaron Docker ni Testcontainers. El resultado pytest fue 1 passed,
+1 warning en 15.94 s; el XML contiene 1 testcase, 0 fallos, 0 errores y 0 omitidos, con tiempo de suite de 15.598 s.
+El XML registra `2026-12-09T21:50:33.963727-05:00`, equivalente al 10 de diciembre a las 02:50:33.963727 UTC.
+
+| Métrica k6 | p95 | Resultado |
+| --- | ---: | --- |
+| Pedido propio (`pedido_propio_duration`) | 66.33 ms | — |
+| Pedido ajeno (`pedido_ajeno_duration`) | 14.37 ms | — |
+| HTTP agregado (`http_req_duration`) | 66.08 ms | Umbral `p(95)<500 ms` no sobrepasado |
+
+Checks: 20/20 aprobados; fallos HTTP: 0/20. El escenario representa 2 VU, 5 iteraciones por VU y 20 solicitudes HTTP.
+Es un smoke de rendimiento, no una medición de capacidad máxima. En `--summary-export` de k6, `false` en el campo
+`thresholds` significa que el umbral no fue sobrepasado.
+
+Artefactos originales de esta ejecución, conservados sin modificación:
+
+- `reports/evidencia_criterio4_mysql8413_20261210/criterio4_pedidos_mysql8413_20261209.xml`
+- `reports/evidencia_criterio4_mysql8413_20261210/k6-pedidos-output.txt`
+- `reports/evidencia_criterio4_mysql8413_20261210/k6-pedidos-summary.json`
+
+Este resultado corresponde a un solo caso de sistema y no sustituye los resultados históricos ni demuestra que se haya
+ejecutado toda la suite.

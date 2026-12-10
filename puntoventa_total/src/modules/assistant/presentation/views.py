@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 
 from django.conf import settings
 from django.core.cache import cache
@@ -56,6 +57,29 @@ def _consume_rate_limit(user_id: int) -> bool | None:
     except RedisError:
         logger.exception("No se pudo consultar el limitador del asistente IA.")
         return None
+
+
+def _provider_failure_details(error: AssistantProviderError) -> tuple[str, str, str, str]:
+    cause = error.__cause__
+    if cause is None:
+        return type(error).__name__, "", "", "sin causa proporcionada"
+
+    detail = getattr(cause, "message", None)
+    if not isinstance(detail, str) or not detail:
+        detail = str(cause)
+
+    api_key = settings.GEMINI_API_KEY
+    if api_key:
+        detail = detail.replace(api_key, "[REDACTED]")
+    detail = re.sub(r"(?i)(?:AIza|AQ\.)[A-Za-z0-9._~-]+", "[REDACTED]", detail)
+    detail = " ".join(detail.split())[:400]
+
+    return (
+        type(cause).__name__,
+        str(getattr(cause, "code", "")),
+        str(getattr(cause, "status", "")),
+        detail,
+    )
 
 
 @require_POST
@@ -131,8 +155,15 @@ def answer_question(request):
         )
     except InvalidAssistantRoleError:
         return JsonResponse({"error": "No se pudo validar el rol de la sesión."}, status=403)
-    except AssistantProviderError:
-        logger.warning("El proveedor del asistente IA no pudo completar la solicitud.")
+    except AssistantProviderError as exc:
+        error_type, status_code, status, detail = _provider_failure_details(exc)
+        logger.warning(
+            "Gemini no completó la solicitud: tipo=%s codigo=%s estado=%s detalle=%s",
+            error_type,
+            status_code or "-",
+            status or "-",
+            detail,
+        )
         return JsonResponse(
             {"error": "El asistente no está disponible en este momento. Inténtalo más tarde."},
             status=503,
