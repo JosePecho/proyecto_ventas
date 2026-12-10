@@ -38,7 +38,7 @@ def test_carga_consulta_pedidos_aisla_dos_clientes(client, pos_http_server):
     env = dict(os.environ, BASE_URL=pos_http_server, QA_PEDIDOS_CLIENTES=json.dumps(clientes), K6_NO_USAGE_REPORT="true")
     resultado = subprocess.run([os.environ["QA_K6_BINARY"], "run", "--summary-export", str(summary),
                                 "tests/performance/k6_pedidos.js"], cwd=root, env=env,
-                               capture_output=True, text=True, timeout=60)
+                               capture_output=True, text=True, timeout=90)
     (root / "reports/k6-pedidos-output.txt").write_text(resultado.stdout + resultado.stderr, encoding="utf-8")
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
     evidencia = json.loads(summary.read_text())

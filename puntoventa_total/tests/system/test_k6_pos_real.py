@@ -25,8 +25,9 @@ pytestmark = [pytest.mark.system, pytest.mark.performance, pytest.mark.django_db
 
 
 @pytest.fixture
-def pos_http_server(live_server):
-    # Medir HTTP en WSGI independiente, sin instrumentacion de cobertura.
+def pos_http_server():
+    # Medir HTTP en un solo WSGI independiente, sin instrumentacion de cobertura.
+    # live_server no se usa: iniciarlo junto a este proceso duplicaba el servidor.
     root = Path(__file__).resolve().parents[2]
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
