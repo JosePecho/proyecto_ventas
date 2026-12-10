@@ -37,6 +37,12 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      - name: Instalar k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Verificar k6
+        run: k6 version
+
       - name: Instalar dependencias
         run: pip install -r requirements/testing.txt ruff==0.4.4
 
@@ -60,6 +66,35 @@ jobs:
           DB_PASSWORD: puntoventa_secret
           DB_NAME: puntoventa_test
         run: pytest -m "functional or e2e"
+
+      - name: Pruebas system, e2e y performance con SQLite temporal
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.testing
+          QA_K6_BINARY: k6
+        run: |
+          mkdir -p reports
+          pytest tests/system tests/e2e tests/functional tests/performance \
+            --junitxml=reports/full-system.xml
+
+      - name: Pruebas de inventario con MySQL efímero
+        env:
+          INVENTORY_MYSQL_IMAGE: mysql:8.4.3
+        run: |
+          mkdir -p reports
+          python scripts/qa_inventory_mysql.py \
+            tests/integration/test_inventario_requisitos.py \
+            tests/integration/test_inventario_mysql.py \
+            --junitxml=reports/inventory-mysql.xml
+
+      - name: Guardar reportes JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: system-test-reports
+          path: |
+            puntoventa_total/reports/full-system.xml
+            puntoventa_total/reports/inventory-mysql.xml
+          if-no-files-found: warn
 
       - name: Subir cobertura
         uses: codecov/codecov-action@v4
