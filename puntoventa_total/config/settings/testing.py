@@ -10,25 +10,19 @@ from .base import *  # noqa: F401,F403
 
 DEBUG = False
 
-# La ruta temporal recibida por Waitress tiene prioridad.
-# Si no existe, pytest genera una ruta temporal aleatoria.
+# pytest y los servidores de carga usan una SQLite aislada en el directorio
+# temporal. K6_TEST_DATABASE permite que el servidor HTTP comparta la misma BD.
+_TEST_DATABASE = os.environ.get(
+    "K6_TEST_DATABASE",
+    str(Path(gettempdir()) / f"puntoventa-tests-{uuid4().hex}.sqlite3"),
+)
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get(
-            "K6_TEST_DATABASE",
-            str(BASE_DIR / "test_db.sqlite3"),  # noqa: F405
-        ),
+        "NAME": _TEST_DATABASE,
         # live_server usa varios hilos. Un archivo permite conexiones distintas.
-        "TEST": {
-            "NAME": os.environ.get(
-                "K6_TEST_DATABASE",
-                str(
-                    Path(gettempdir())
-                    / f"inventory-tests-{uuid4().hex}.sqlite3"
-                ),
-            )
-        },
+        "TEST": {"NAME": _TEST_DATABASE},
     }
 }
 

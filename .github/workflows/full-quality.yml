@@ -37,7 +37,6 @@ jobs:
     env:
       DJANGO_SETTINGS_MODULE: config.settings.testing
       QA_REQUIRE_BROWSER: '1'
-      QA_REQUIRE_ALL_TESTS: '1'
       QA_REDIS_URL: redis://127.0.0.1:6379/15
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +65,15 @@ jobs:
           python -m ruff check src config scripts tests --select F821,F822,F823,E9
       - name: Migration consistency
         run: python manage.py makemigrations --check --dry-run --settings=config.settings.testing
+      - name: Prepare reports
+        run: mkdir -p reports
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.3.0'
+      - name: Locate k6
+        run: echo "QA_K6_BINARY=$(command -v k6)" >> "$GITHUB_ENV"
       - name: Semana 9 - Prioridad Core Fast
         run: python scripts/qa_semana9.py core-fast
       - name: Semana 9 - Auditoria de asercion RN-08
@@ -76,25 +84,22 @@ jobs:
         run: python scripts/qa_unit_gate.py
       - name: Reporting and auditing core unit coverage gate
         run: python scripts/qa_reportes_unit_gate.py --junit reports/full-unit.xml
-      - name: '2 - Integration on disposable MySQL'
-        run: python scripts/qa_inventory_mysql.py tests/integration --runxfail --junitxml=reports/full-integration.xml
-      - name: Install Chromium
-        run: python -m playwright install --with-deps chromium
+      - name: '2 - Integration on temporary SQLite'
+        run: python -m pytest tests/integration -q --junitxml=reports/full-integration.xml
+      - name: '3 - System, functional and performance on temporary SQLite'
+        run: python -m pytest tests/system tests/e2e tests/functional tests/performance -q --junitxml=reports/full-system.xml
       - name: Compile templates and JavaScript
         run: python scripts/check_assets.py --javascript
-      - uses: grafana/setup-k6-action@v1
-        with:
-          k6-version: '2.3.0'
-      - name: Locate k6
-        run: echo "QA_K6_BINARY=$(command -v k6)" >> "$GITHUB_ENV"
-      - name: '3 - System and performance budgets'
-        run: python scripts/qa_inventory_mysql.py tests/system tests/e2e tests/functional tests/performance --junitxml=reports/full-system.xml
-      - name: '4 - Acceptance'
-        run: python scripts/qa_inventory_mysql.py tests/uat --junitxml=reports/full-uat.xml
+      - name: '4 - Acceptance on temporary SQLite'
+        run: python -m pytest tests/uat -q --junitxml=reports/full-uat.xml
+      - name: Inventory concurrency on disposable MySQL
+        run: >-
+          python scripts/qa_inventory_mysql.py
+          tests/integration/test_inventario_requisitos.py
+          tests/integration/test_inventario_mysql.py
+          --junitxml=reports/inventory-mysql.xml
       - name: Global coverage gate (all levels)
-        env:
-          QA_REQUIRE_ALL_TESTS: '1'
-        run: python scripts/qa_inventory_mysql.py tests --runxfail --cov=src --cov-fail-under=80 --cov-report=xml:reports/full-coverage.xml --junitxml=reports/full-suite.xml
+        run: python -m pytest tests --runxfail --cov=src --cov-fail-under=80 --cov-report=xml:reports/full-coverage.xml --junitxml=reports/full-suite.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

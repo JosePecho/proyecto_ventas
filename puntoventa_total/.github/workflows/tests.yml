@@ -5,99 +5,117 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: puntoventa_total
     services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: puntoventa_test
-          MYSQL_USER: puntoventa
-          MYSQL_PASSWORD: puntoventa_secret
-          MYSQL_ROOT_PASSWORD: root_secret
-        ports: ["3306:3306"]
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -proot_secret"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
       redis:
         image: redis:7-alpine
-        ports: ["6379:6379"]
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping" --health-interval=5s
+          --health-timeout=3s --health-retries=10
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.testing
+      QA_REQUIRE_ALL_TESTS: '1'
+      QA_REDIS_URL: redis://127.0.0.1:6379/15
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
           cache: pip
+          cache-dependency-path: |
+            puntoventa_total/requirements/base.txt
+            puntoventa_total/requirements/testing.txt
+
+      - name: Instalar dependencias del sistema
+        run: sudo apt-get update && sudo apt-get install -y pkg-config default-libmysqlclient-dev build-essential
+
+      - name: Instalar dependencias Python
+        run: python -m pip install -r requirements/testing.txt ruff==0.4.4
+
+      - name: Instalar Chromium
+        run: python -m playwright install --with-deps chromium
 
       - name: Instalar k6
         uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.3.0'
 
-      - name: Verificar k6
-        run: k6 version
+      - name: Configurar k6
+        run: echo "QA_K6_BINARY=$(command -v k6)" >> "$GITHUB_ENV"
 
-      - name: Instalar dependencias
-        run: pip install -r requirements/testing.txt ruff==0.4.4
+      - name: Preparar reportes
+        run: mkdir -p reports
 
-      - name: Lint (ruff)
-        run: ruff check src config scripts tests --select F821,F822,F823,E9
+      - name: Lint
+        run: python -m ruff check src config scripts tests --select F821,F822,F823,E9
 
-      - name: Pruebas unitarias
-        env: &entorno_pruebas
-          DJANGO_SETTINGS_MODULE: config.settings.testing
-          DB_HOST: 127.0.0.1
-          DB_USER: puntoventa
-          DB_PASSWORD: puntoventa_secret
-          DB_NAME: puntoventa_test
-        run: pytest tests/unit --cov=src --cov-fail-under=0 --cov-report=xml --cov-report=json:reports/audit_unit_coverage.json && python scripts/qa_unit_gate.py
-
-      - name: Pruebas funcionales y e2e
-        env:
-          DJANGO_SETTINGS_MODULE: config.settings.testing
-          DB_HOST: 127.0.0.1
-          DB_USER: puntoventa
-          DB_PASSWORD: puntoventa_secret
-          DB_NAME: puntoventa_test
-        run: pytest -m "functional or e2e"
-
-      - name: Pruebas system, e2e y performance con SQLite temporal
-        env:
-          DJANGO_SETTINGS_MODULE: config.settings.testing
-          QA_K6_BINARY: k6
+      - name: Django checks y migraciones
         run: |
-          mkdir -p reports
-          pytest tests/system tests/e2e tests/functional tests/performance \
-            --junitxml=reports/full-system.xml
+          python manage.py check --settings=config.settings.testing
+          python manage.py makemigrations --check --dry-run --settings=config.settings.testing
 
-      - name: Pruebas de inventario con MySQL efímero
+      - name: Pruebas unitarias y cobertura de dominio/aplicación
+        run: >-
+          python -m pytest tests/unit -q --cov=src --cov-fail-under=0
+          --cov-report=xml:reports/unit-coverage.xml
+          --cov-report=json:reports/audit_unit_coverage.json
+          --junitxml=reports/full-unit.xml
+          && python scripts/qa_unit_gate.py
+
+      - name: Pruebas de integración en SQLite temporal
+        run: >-
+          python -m pytest tests/integration -q
+          --ignore=tests/integration/test_inventario_mysql.py
+          --junitxml=reports/full-integration-sqlite.xml
+
+      - name: Pruebas funcionales, sistema, E2E y k6 en SQLite temporal
+        run: >-
+          python -m pytest tests/system tests/e2e tests/functional tests/performance -q
+          --junitxml=reports/full-system.xml
+
+      - name: Pruebas UAT en SQLite temporal
+        run: python -m pytest tests/uat -q --junitxml=reports/full-uat.xml
+
+      - name: Pruebas de concurrencia de inventario en MySQL efímero
         env:
           INVENTORY_MYSQL_IMAGE: mysql:8.4.3
-        run: |
-          mkdir -p reports
-          python scripts/qa_inventory_mysql.py \
-            tests/integration/test_inventario_requisitos.py \
-            tests/integration/test_inventario_mysql.py \
-            --junitxml=reports/inventory-mysql.xml
+        run: >-
+          python scripts/qa_inventory_mysql.py
+          tests/integration/test_inventario_requisitos.py
+          tests/integration/test_inventario_mysql.py
+          tests/integration/test_google_registro_concurrencia.py
+          tests/integration/test_pedidos_online_mysql.py
+          tests/integration/test_ticket_concurrencia.py
+          --junitxml=reports/inventory-mysql.xml
 
-      - name: Guardar reportes JUnit
+      - name: Cobertura global en SQLite temporal
+        run: >-
+          python -m pytest tests --runxfail --cov=src --cov-fail-under=80
+          --ignore=tests/integration/test_inventario_mysql.py
+          --cov-report=xml:reports/full-coverage.xml
+          --junitxml=reports/full-suite.xml
+
+      - name: Guardar reportes
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: system-test-reports
-          path: |
-            puntoventa_total/reports/full-system.xml
-            puntoventa_total/reports/inventory-mysql.xml
+          name: test-reports
+          path: puntoventa_total/reports/
           if-no-files-found: warn
-
-      - name: Subir cobertura
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./puntoventa_total/coverage.xml
-
